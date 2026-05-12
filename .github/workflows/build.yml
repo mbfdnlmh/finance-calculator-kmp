@@ -1,0 +1,55 @@
+name: Build All Platforms
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-android-desktop-web:
+    name: Build Android + Desktop + Web
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+        
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+      
+    - name: Run tests
+      run: ./gradlew :composeApp:jvmTest --no-daemon
+      
+    - name: Build Android APK
+      run: ./gradlew :composeApp:assembleDebug --no-daemon
+      
+    - name: Build Desktop JAR
+      run: ./gradlew :composeApp:packageDistributionForCurrentOS --no-daemon
+      
+    - name: Build Web (Wasm)
+      run: ./gradlew :composeApp:wasmJsBrowserDistribution --no-daemon
+
+  build-ios:
+    name: Build iOS Framework
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+        
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+      
+    - name: Build iOS Framework
+      run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --no-daemon
